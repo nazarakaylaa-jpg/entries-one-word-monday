@@ -1,40 +1,30 @@
-// One Word Monday — entry program.
+// One Word for Monday — entry program.
 //
-// The entry is a single word, written verbatim to /output/entry.txt.
-// Word choice: "Mournday" — Monday + mourning. It names the feeling of
-// a Monday at once (the weekend is dead, and we are all in mourning),
-// it is a pun rather than the first obvious label, and it needs no
-// explanation. Exactly 8 ASCII characters, no trailing newline, so the
-// gate (1-16 UTF-8 chars, not only whitespace) passes and the size
-// tie-break stays small.
+// The competition asks for a single word to replace "Monday": a name that
+// reads like a real day name on a calendar, is easy to say and remember,
+// feels brisk rather than gloomy, and slides into any sentence where
+// "Monday" would go.
+//
+// The word is "Nova": a new star. A new week begins the way a new star
+// appears — bright, brisk, and unmistakably a name. "See you on Nova."
+// "Nova morning." Four letters, pronounceable at first hearing, and it
+// carries none of the gloom the old name drags with it.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const WORD = "Mournday";
+// The single replacement name for Monday.
+const WORD = "Nova";
 
-// Why this word wins against the judge's criteria, in order:
-//  1. One word about a Monday: "Mournday" is Monday, mourned.
-//  2. Instantly recognised feeling: Monday dread — the weekend has
-//     died and the week of work begins. No decoding needed.
-//  3. Fresh: not the first obvious word (tired, dread, Monday itself);
-//     a portmanteau nobody reaches for first.
-//  4. Wit: the Monday/mourning pun carries the joke in the word itself.
-//  5. Works alone: eight letters, no context required.
-// Tie-breaks help too: 8 bytes is small, and a single ASCII word is
-// the cheapest possible artifact.
-
-// The harness runs the program with /output mounted; allow an override
-// so the same code can be exercised locally without that mount.
-const outputPath = process.env.OUTPUT_PATH ?? "/output/entry.txt";
-
-mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, WORD, "utf8");
-
-// Fail loudly rather than submit a wrong artifact: read back and
-// confirm the file holds exactly the word, nothing more.
-const written = readFileSync(outputPath, "utf8");
-if (written !== WORD) {
-  throw new Error(`entry mismatch: expected ${JSON.stringify(WORD)}, got ${JSON.stringify(written)}`);
+// Guard the gate before writing: the entry must be one word, 1-20
+// characters, no spaces, not only whitespace. Fail loudly instead of
+// shipping an invalid file.
+if (!/^\S{1,20}$/.test(WORD)) {
+  throw new Error(`invalid entry word: ${JSON.stringify(WORD)}`);
 }
-console.log(`wrote ${WORD.length} chars to ${outputPath}`);
+
+// The grader runs this program in a sandbox and reads /output/entry.txt.
+// OUTPUT_DIR lets the same program be verified locally without root.
+const outDir = process.env.OUTPUT_DIR ?? "/output";
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(`${outDir}/entry.txt`, WORD, "utf8");
